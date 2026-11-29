@@ -11,6 +11,38 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-11-29 — `h1.calibration_week` persists (Brier 0.276); baseline-rule week, no code change
+- **Report:** fetched at 06:37 UTC. Status `warn`, one issue:
+  `h1.calibration_week` (warn) — H1 weekly Brier 0.276 over 96 calls
+  (0.276 yesterday; prev week 0.244), champion share 0%, so still the
+  baseline rule's own score. No `failing_jobs`, `recurring` empty, no
+  notes. Live is `d7ffc95`; `deploy.events[0]` is that commit
+  `deployed` (includes `e9b41d6`, the alert tests); no refusals or
+  rollbacks. Digest `ok`: market closed, 27 awaiting their horizon,
+  none overdue, last retrain 1.8 days ago, alerting configured. H1
+  baseline rule, `floor_failures` 0, 95 windows at 52.6% vs 51.66%
+  breakeven, not significant; the weekly retrain's challenger
+  (technical+macro+htf) has Brier 0.2493, missing the 0.248 floor, so
+  no champion. D1 baseline rule, 16 windows at 56.2%, not significant,
+  weekly Brier 0.232 over 3 calls; challenger Brier 0.2611 misses the
+  floor. Strategy lab: 74 trials, bar 4.38, all 8 rejected, nothing
+  waiting or changed.
+- **Decision:** fix day (Sun). The only issue is the one whose scoring
+  chain was verified on 2026-11-26; the figure is flat and the
+  independent record is above breakeven (not significant). The market
+  is closed, so no new calls arrive until Monday. Not a code fault, and
+  re-weighting the benchmark rule on live data would move the
+  yardstick. No code change.
+- **Change:** none (log only).
+- **Watch next:** whether `h1.calibration_week` clears once Monday's
+  calls roll the week window forward. If the baseline rule's weekly
+  Brier stays at or above 0.25 through next week, Saturday 2026-12-05
+  may consider the evidence-backed candidate noted on 2026-11-26 (live
+  shrinkage of the baseline rule's stated probabilities); never
+  hand-tune its weights. Coverage candidates for that day:
+  `domain/alerts/event_freeze.py` (37%),
+  `domain/backtest/strategies/rsi_reversion.py` (38%).
+
 ## 2026-11-28 — Improve day: tests for price-alert evaluation and alert validation
 - **Report:** fetched at 06:36 UTC. Status `warn`, one issue:
   `h1.calibration_week` (warn) — H1 weekly Brier 0.276 over 111 calls
