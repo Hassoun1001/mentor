@@ -11,6 +11,33 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-11-30 — Report clean, `h1.calibration_week` cleared (Brier 0.258); no code change
+- **Report:** fetched at 06:37 UTC. Status `ok`, headline "Everything
+  ran and nothing needs attention." `issues` empty, `failing_jobs`
+  empty, `recurring` empty, no notes. Live is `849ca35`;
+  `deploy.events[0]` is that log-only commit `deployed_docs`; no
+  refusals or rollbacks. Digest `ok`: newest bar 40 min old, 11
+  awaiting their horizon, none overdue, last retrain 2.8 days ago,
+  alerting configured. H1 baseline rule, `floor_failures` 0, 96 windows
+  at 53.1% vs 51.66% breakeven, CI [43.2%, 62.8%], not significant;
+  weekly Brier 0.258 over 120 calls (prev week 0.244) — below the
+  calibration-week threshold now that Monday's window rolled forward.
+  Challenger (technical+macro+htf) Brier 0.2493 still misses the 0.248
+  floor, no champion. D1 baseline rule, 16 windows at 56.2%, not
+  significant, weekly Brier 0.255 over 2 calls; challenger 0.2660 misses
+  the floor. Strategy lab: 74 trials, bar 4.38, 8 evaluated, none
+  passed backtest, nothing waiting or changed.
+- **Decision:** fix day (Mon). No fail/warn issues, no failing jobs, no
+  recurring errors, no regression. No code change.
+- **Change:** none (log only).
+- **Watch next:** whether `h1.calibration_week` returns as the week's
+  calls accumulate (weekly Brier 0.258 is still above the prior week's
+  0.244). Saturday 2026-12-05 coverage candidates remain
+  `domain/alerts/event_freeze.py` (37%) and
+  `domain/backtest/strategies/rsi_reversion.py` (38%); the baseline
+  shrinkage idea from 2026-11-26 only if the warn recurs through the
+  week.
+
 ## 2026-11-29 — `h1.calibration_week` persists (Brier 0.276); baseline-rule week, no code change
 - **Report:** fetched at 06:37 UTC. Status `warn`, one issue:
   `h1.calibration_week` (warn) — H1 weekly Brier 0.276 over 96 calls
