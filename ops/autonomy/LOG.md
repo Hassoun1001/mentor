@@ -11,6 +11,29 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-03 — Report clean, H1 weekly Brier 0.222; no code change
+- **Report:** fetched at 06:37 UTC. Status `ok`, headline "Everything
+  ran and nothing needs attention." `issues` empty, `failing_jobs`
+  empty, `recurring` empty, no notes. Live is `eb7195c`;
+  `deploy.events[0]` is that log-only commit `deployed_docs`; no
+  refusals or rollbacks. Digest `ok`: newest bar 40 min old, 25
+  awaiting their horizon, none overdue, last retrain 5.8 days ago,
+  alerting configured. H1 baseline rule, `floor_failures` 0, 99 windows
+  at 53.5% vs 51.66% breakeven, CI [43.8%, 63.0%], not significant;
+  weekly Brier 0.222 over 119 calls (prev week 0.280), improving. No
+  champion (technical+macro+htf challenger Brier 0.2493 misses the 0.248
+  floor). D1 baseline rule, 17 windows at 58.8%, not significant, weekly
+  Brier 0.165 over 5 calls; challenger 0.2660 misses the floor. Strategy
+  lab: 74 trials, bar 4.38, 8 evaluated, none passed backtest, nothing
+  waiting or changed.
+- **Decision:** fix day (Thu). No fail/warn issues, no failing jobs, no
+  recurring errors, no regression. No code change.
+- **Change:** none (log only).
+- **Watch next:** last retrain is 5.8 days old — confirm the weekly
+  retrain runs and the `retrain` check stays `ok`. Saturday 2026-12-05
+  coverage candidates remain `domain/alerts/event_freeze.py` (37%) and
+  `domain/backtest/strategies/rsi_reversion.py` (38%).
+
 ## 2026-12-02 — Report clean, H1 weekly Brier 0.241; no code change
 - **Report:** fetched at 06:37 UTC. Status `ok`, headline "Everything
   ran and nothing needs attention." `issues` empty, `failing_jobs`
