@@ -11,6 +11,38 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-05 — Improve day: RSI-reversion strategy tests (38% → 97%)
+- **Report:** fetched at 06:36 UTC. Status `ok`, headline "Everything
+  ran and nothing needs attention." `issues` empty, `failing_jobs`
+  empty, `recurring` empty, no notes. Live is `39fd75a`;
+  `deploy.events[0]` is that log-only commit `deployed_docs`; no
+  refusals or rollbacks. Digest `ok`: market closed, 27 awaiting their
+  horizon, none overdue, last retrain 0.8 days ago (the weekly retrain
+  ran, as yesterday's watch item expected), alerting configured. H1
+  baseline rule, 100 windows at 53.0% vs 51.66% breakeven, CI [43.3%,
+  62.5%], not significant; weekly Brier 0.205 over 111 calls (prev week
+  0.270). No champion (pruned+macro challenger hits 51.4% on the hours
+  it acts, below the 52.05% spread floor). D1 baseline rule, 17 windows
+  at 58.8%, not significant, weekly Brier 0.160 over 4 calls; challenger
+  0.2660 misses the 0.248 floor. Strategy lab: 74 trials, bar 4.38, 8
+  evaluated, none passed backtest, nothing waiting or changed.
+- **Decision:** improve day (Sat), nothing to fix. Checked the two
+  coverage candidates: `domain/alerts/event_freeze.py` is already at
+  100% (pinned by `20ca371`; the carried-forward note was stale).
+  `domain/backtest/strategies/rsi_reversion.py` was at 38% with `on_bar`
+  wholly untested, so that is today's one improvement. No strategy-lab
+  candidate this week.
+- **Change:** `abdcca1`. New
+  `backend/tests/domain/backtest/test_rsi_reversion.py` (9 tests):
+  warm-up guard, one-position rule, oversold long / overbought short /
+  neutral, ATR stop and 2R target, risk sizing (0.25 lots), min-lot
+  skip, zero-ATR guard, end-to-end engine run. Coverage 97%. Test only,
+  no source change. ruff, mypy, full pytest (1564 passed) green.
+- **Watch next:** confirm `abdcca1` shows `deployed` in
+  `deploy.events`. Remaining low-coverage spot noticed:
+  `domain/backtest/strategies/registry.py` (65%) for a later improve
+  day.
+
 ## 2026-12-04 — Report clean, H1 weekly Brier 0.197; no code change
 - **Report:** fetched at 06:36 UTC. Status `ok`, headline "Everything
   ran and nothing needs attention." `issues` empty, `failing_jobs`
