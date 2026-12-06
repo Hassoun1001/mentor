@@ -11,6 +11,31 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-06 — Report clean, H1 weekly Brier 0.208; no code change
+- **Report:** fetched at 06:36 UTC. Status `ok`, headline "Everything
+  ran and nothing needs attention." `issues` empty, `failing_jobs`
+  empty, `recurring` empty, no notes. Live is `eb57b25`;
+  `deploy.events[0]` is that commit `deployed` (yesterday's
+  `abdcca1` test addition plus log), as yesterday's watch item
+  expected; no refusals or rollbacks. Digest `ok`: market closed
+  (latest price 33 h old), 27 awaiting their horizon, none overdue,
+  last retrain 1.8 days ago, alerting configured. H1 baseline rule,
+  `floor_failures` 0, 100 windows at 53.0% vs 51.66% breakeven, CI
+  [43.3%, 62.5%], not significant; weekly Brier 0.208 over 96 calls
+  (prev week 0.258). No champion (pruned+macro challenger 51.4% on the
+  hours it acts, below the 52.05% spread floor). D1 baseline rule, 17
+  windows at 58.8%, not significant, weekly Brier 0.160 over 3 calls;
+  challenger 0.2660 misses the 0.248 floor. Strategy lab: 74 trials,
+  bar 4.38, 8 evaluated, none passed backtest, nothing waiting or
+  changed.
+- **Decision:** fix day (Sun). No fail/warn issues, no failing jobs, no
+  recurring errors, no regression from `abdcca1`. No code change.
+- **Change:** none (log only).
+- **Watch next:** market reopens Sunday evening; the feed check should
+  show fresh bars by the next report. Next improve day is Saturday
+  2026-12-12; coverage candidate remains
+  `domain/backtest/strategies/registry.py` (65%).
+
 ## 2026-12-05 — Improve day: RSI-reversion strategy tests (38% → 97%)
 - **Report:** fetched at 06:36 UTC. Status `ok`, headline "Everything
   ran and nothing needs attention." `issues` empty, `failing_jobs`
