@@ -11,6 +11,29 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-07 — Report clean, H1 weekly Brier 0.228; no code change
+- **Report:** fetched at 06:36 UTC. Status `ok`, headline "Everything
+  ran and nothing needs attention." `issues` empty, `failing_jobs`
+  empty, `recurring` empty, no notes. Live is `ebd4107`;
+  `deploy.events[0]` is that commit `deployed_docs` (yesterday's log);
+  no refusals or rollbacks. Digest `ok`: market reopened as expected
+  (newest bar 40 minutes old), 11 awaiting their horizon, none overdue,
+  last retrain 2.8 days ago, alerting configured. H1 baseline rule,
+  `floor_failures` 0, 101 windows at 54.5% vs 51.66% breakeven, CI
+  [44.8%, 63.8%], not significant; weekly Brier 0.228 over 120 calls
+  (prev week 0.258). No champion (pruned+macro challenger 51.4% on the
+  hours it acts, below the 52.05% spread floor). D1 baseline rule, 17
+  windows at 58.8%, not significant, weekly Brier 0.160 over 2 calls;
+  challenger 0.2650 misses the 0.248 floor. Strategy lab: 74 trials,
+  bar 4.38, 8 evaluated, none passed backtest, nothing waiting or
+  changed.
+- **Decision:** fix day (Mon). No fail/warn issues, no failing jobs, no
+  recurring errors, no regression. No code change.
+- **Change:** none (log only).
+- **Watch next:** feed freshness through the trading week. Next improve
+  day is Saturday 2026-12-12; coverage candidate remains
+  `domain/backtest/strategies/registry.py` (65%).
+
 ## 2026-12-06 — Report clean, H1 weekly Brier 0.208; no code change
 - **Report:** fetched at 06:36 UTC. Status `ok`, headline "Everything
   ran and nothing needs attention." `issues` empty, `failing_jobs`
