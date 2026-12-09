@@ -11,6 +11,33 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-09 — Report clean, H1 weekly Brier 0.246; no code change
+- **Report:** fetched at 06:36 UTC. Status `ok`, headline "Everything
+  ran and nothing needs attention." `issues` empty, `failing_jobs`
+  empty, `recurring` empty, no notes. Live is `a0246b0`;
+  `deploy.events[0]` is that commit `deployed_docs` (yesterday's log);
+  no refusals or rollbacks. Digest `ok`: newest bar 40 minutes old, 25
+  awaiting their horizon, none overdue, last retrain 4.8 days ago,
+  alerting configured. H1 baseline rule, `floor_failures` 0, 103
+  windows at 53.4% vs 51.66% breakeven, CI [43.8%, 62.7%], not
+  significant; weekly Brier 0.246 over 119 calls (prev week 0.241). No
+  champion (pruned+macro challenger 51.4% on the hours it acts, below
+  the 52.05% spread floor). D1 baseline rule, 18 windows at 55.6%, not
+  significant, weekly Brier 0.290 over 4 calls (prev 0.165; 4-call
+  sample, no issue raised); challenger 0.2650 misses the 0.248 floor.
+  Strategy lab: 74 trials, bar 4.38, 8 evaluated, none passed
+  backtest, nothing waiting or changed.
+- **Decision:** fix day (Wed). No fail/warn issues, no failing jobs, no
+  recurring errors, no regression. No code change.
+- **Change:** none (log only).
+- **Watch next:** H1 weekly Brier still creeping up (0.208 → 0.228 →
+  0.240 → 0.246), now close to the coin-flip 0.25; expect
+  `h1.calibration_week` if it crosses — that is the model's honest
+  signal, not a code bug, unless a data or job fault explains it. D1
+  weekly Brier 0.290 is on 4 calls only. Next improve day is Saturday
+  2026-12-12; coverage candidate remains
+  `domain/backtest/strategies/registry.py` (65%).
+
 ## 2026-12-08 — Report clean, H1 weekly Brier 0.240; no code change
 - **Report:** fetched at 06:36 UTC. Status `ok`, headline "Everything
   ran and nothing needs attention." `issues` empty, `failing_jobs`
