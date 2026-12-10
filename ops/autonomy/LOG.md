@@ -11,6 +11,36 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-10 — Report clean, H1 weekly Brier 0.269 (just under alarm); no code change
+- **Report:** fetched at 06:36 UTC. Status `ok`, headline "Everything
+  ran and nothing needs attention." `issues` empty, `failing_jobs`
+  empty, `recurring` empty, no notes. Live is `c88987d`;
+  `deploy.events[0]` is that commit `deployed_docs` (yesterday's log);
+  no refusals or rollbacks. Digest `ok`: newest bar 40 minutes old, 25
+  awaiting their horizon, none overdue, last retrain 5.8 days ago,
+  alerting configured. H1 baseline rule, `floor_failures` 0, 104
+  windows at 53.8% vs 51.67% breakeven, CI [44.3%, 63.1%], not
+  significant; weekly Brier 0.269 over 119 calls (prev week 0.222). No
+  champion (pruned+macro challenger 51.4% on the hours it acts, below
+  the 52.05% spread floor). D1 baseline rule, 18 windows at 55.6%, not
+  significant, weekly Brier 0.297 over 5 calls (prev 0.165; below the
+  20-call minimum for an issue); challenger 0.2650 misses the 0.248
+  floor. Strategy lab: 74 trials, bar 4.38, 8 evaluated, none passed
+  backtest, nothing waiting or changed.
+- **Decision:** fix day (Thu). No fail/warn issues, no failing jobs, no
+  recurring errors, no regression. Checked why H1 Brier 0.269 raised no
+  `h1.calibration_week`: `self_report.py` alarms at `_BRIER_ALARM` 0.27
+  with at least 20 calls, so 0.2694 is just under by design — not a
+  bug. No code change.
+- **Change:** none (log only).
+- **Watch next:** H1 weekly Brier now above coin-flip 0.25 (0.208 →
+  0.228 → 0.240 → 0.246 → 0.269); `h1.calibration_week` is likely
+  soon. It is the baseline rule's honest signal, not a code fault,
+  unless a data or job problem explains it — check the feed and
+  resolution checks if it fires. Next improve day is Saturday
+  2026-12-12; coverage candidate remains
+  `domain/backtest/strategies/registry.py` (65%).
+
 ## 2026-12-09 — Report clean, H1 weekly Brier 0.246; no code change
 - **Report:** fetched at 06:36 UTC. Status `ok`, headline "Everything
   ran and nothing needs attention." `issues` empty, `failing_jobs`
