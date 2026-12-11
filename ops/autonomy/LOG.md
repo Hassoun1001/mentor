@@ -11,6 +11,42 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-11 — `h1.calibration_week` returned (Brier 0.299) on baseline-rule calls; no code change
+- **Report:** fetched at 06:36 UTC. Status `warn`, one issue:
+  `h1.calibration_week` (warn) — H1 weekly Brier 0.299 over 119 calls
+  (0.269 yesterday; prev week 0.197), champion share 0%, so this is the
+  baseline rule's own score. `failing_jobs` empty, `recurring` empty,
+  no notes. Live is `854c878`; `deploy.events[0]` is that log commit
+  `deployed_docs`; no refusals or rollbacks. Digest `ok`: newest bar 40
+  minutes old, 26 awaiting their horizon, none overdue, last retrain
+  6.8 days ago, alerting configured. H1 baseline rule, `floor_failures`
+  0, 105 windows at 53.3% vs 51.67% breakeven, CI [43.8%, 62.6%], not
+  significant; no champion (pruned+macro challenger 51.4% on the hours
+  it acts, below the 52.05% spread floor). D1 baseline rule, 18 windows
+  at 55.6%, not significant, weekly Brier 0.297 over 5 calls (below the
+  20-call minimum); challenger 0.2650 misses the 0.248 floor. Strategy
+  lab: 74 trials, bar 4.38, 8 evaluated, none passed backtest, nothing
+  waiting or changed.
+- **Decision:** fix day (Fri). The one warn is the issue the last three
+  entries predicted. Checked for a data or job fault that could explain
+  it: feed fresh, resolutions on time with none overdue, no failing
+  jobs, no recurring warnings, no deploy since 2026-12-05 (and that one
+  only added tests). The scoring chain (`p_up` → `outcome_of` →
+  `_brier`) was verified on 2026-11-26 and is unchanged. A rule bounded
+  to about 0.37–0.63 scoring 0.299 means its leans were wrong more
+  often than right this week. That is the benchmark having a bad week,
+  as on 2026-11-14 and 2026-11-28, not a code fault. Re-weighting the
+  rule on one noisy week would be fitting to live data and would move
+  the yardstick, so no code change.
+- **Change:** none (log only).
+- **Watch next:** H1 weekly Brier has been ≥ 0.25 for three days (0.246
+  → 0.269 → 0.299). Tomorrow (Sat 2026-12-12) is the improve day. If the
+  warn persists, still do not hand-tune the baseline weights. The
+  candidate from 2026-11-26 still stands: evidence-backed, have live
+  recalibration also shrink the baseline rule's stated probabilities.
+  Otherwise the coverage candidate remains
+  `domain/backtest/strategies/registry.py` (65%).
+
 ## 2026-12-10 — Report clean, H1 weekly Brier 0.269 (just under alarm); no code change
 - **Report:** fetched at 06:36 UTC. Status `ok`, headline "Everything
   ran and nothing needs attention." `issues` empty, `failing_jobs`
