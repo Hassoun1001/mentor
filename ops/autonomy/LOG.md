@@ -11,6 +11,47 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-12 — Improve day: strategy-registry tests (65% → 100%); `h1.calibration_week` persists, no source change
+- **Report:** fetched at 06:31 UTC. Status `warn`, one issue:
+  `h1.calibration_week` (warn) — H1 weekly Brier 0.286 over 111 calls
+  (0.299 yesterday; prev week 0.215), champion share 0%, so it is the
+  baseline rule's own score. `failing_jobs` empty, `recurring` empty,
+  no notes. Live is `805c71f`; `deploy.events[0]` is that log commit
+  `deployed_docs`; no refusals or rollbacks. Digest `ok`: market
+  closed, 27 awaiting their horizon, none overdue, last retrain 0.7
+  days ago (weekly retrain ran), alerting configured. H1 baseline rule,
+  `floor_failures` 0, 105 windows at 52.4% vs 51.67% breakeven, CI
+  [42.9%, 61.7%], not significant; regularized+macro challenger Brier
+  0.2492 misses the 0.248 floor, no champion. D1 baseline rule, 18
+  windows at 55.6%, not significant, weekly Brier 0.325 over 4 calls
+  (below the 20-call minimum); challenger 0.2650 misses the floor.
+  Strategy lab: 74 trials, bar 4.38, 8 evaluated, none passed
+  backtest, nothing waiting or changed.
+- **Decision:** improve day (Sat). The warn is the same baseline-rule
+  week analysed on 2026-12-11 (feed fresh, nothing overdue, no failing
+  jobs, scoring chain unchanged), so there is no code fault to fix and
+  the baseline weights stay untouched. Considered the standing
+  shrinkage idea and declined it today: the weekly history alternates
+  (0.276 → 0.231 → 0.205 → 0.286), which is about five independent days
+  per week, not enough evidence to change the yardstick every model is
+  measured against. Took the logged coverage candidate instead. No
+  strategy-lab candidate this week.
+- **Change:** `7d99408`. New
+  `backend/tests/domain/backtest/test_strategy_registry.py` (10 tests):
+  the catalogue the API lists, empty params equal the dataclass
+  defaults for all three strategies, every documented param forwarded,
+  JSON floats become exact Decimals, unknown params ignored, unknown
+  name → `ValidationError(field="strategy")` chained from `KeyError`.
+  Coverage 100%. Test only, no source change. ruff, mypy, full pytest
+  (1574 passed) green.
+- **Watch next:** confirm `7d99408` shows `deployed`. Whether
+  `h1.calibration_week` clears next week; if the baseline's weekly
+  Brier stays ≥ 0.25 for two full weeks running, revisit shrinkage
+  as a candidate. Noticed, not acted on: a non-numeric param (e.g.
+  `"fast_period": "abc"`) raises `ValueError`/`InvalidOperation` from
+  `build_strategy`, not `ValidationError` — check how the backtest
+  endpoint surfaces it before calling it a bug.
+
 ## 2026-12-11 — `h1.calibration_week` returned (Brier 0.299) on baseline-rule calls; no code change
 - **Report:** fetched at 06:36 UTC. Status `warn`, one issue:
   `h1.calibration_week` (warn) — H1 weekly Brier 0.299 over 119 calls
