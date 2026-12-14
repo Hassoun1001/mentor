@@ -11,6 +11,36 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-14 — `h1.calibration_week` persists after Monday's open (Brier 0.289); no code change
+- **Report:** fetched at 06:31 UTC. Status `warn`, one issue:
+  `h1.calibration_week` (warn) — H1 weekly Brier 0.289 over 120 calls
+  (prev week 0.228), champion share 0%, so still the baseline rule's
+  own score. `failing_jobs` empty, `recurring` empty, no notes. Live is
+  `f4b18bd`; `deploy.events[0]` is that log commit `deployed_docs`; no
+  refusals or rollbacks. Digest `ok`: newest bar 35 minutes old, 11
+  awaiting their horizon, none overdue, last retrain 2.7 days ago,
+  alerting configured. H1 baseline rule, `floor_failures` 0, 106
+  windows at 52.8% vs 51.67% breakeven, CI [43.4%, 62.1%], not
+  significant; regularized+macro challenger Brier 0.2492 misses the
+  0.248 floor. D1 baseline rule, 18 windows at 55.6%, not significant,
+  weekly Brier 0.325 over 2 calls (below the 20-call minimum);
+  technical challenger 0.2613 misses the floor. Strategy lab: 74
+  trials, bar 4.38, 8 evaluated, none passed backtest, nothing waiting
+  or changed.
+- **Decision:** fix day (Mon). The market has reopened and the feed is
+  live again (call count back up from 96 to 120). The warn is the same
+  baseline-rule week analysed on 2026-12-11 to 2026-12-13. Feed,
+  resolutions and jobs are healthy and nothing has been deployed since
+  the test-only `7d99408`. Not a code fault, and the baseline weights
+  stay untouched. No code change.
+- **Change:** none (log only).
+- **Watch next:** whether `h1.calibration_week` clears as last week's
+  calls roll out of the 7-day window. If the baseline's weekly Brier
+  is still ≥ 0.25 on Saturday 2026-12-19 (two full weeks), revisit
+  the shrinkage candidate from 2026-11-26 that day. Also still open
+  for an improve day: the `build_strategy` non-numeric-param question
+  from 2026-12-12.
+
 ## 2026-12-13 — `h1.calibration_week` unchanged over the weekend (Brier 0.286); no code change
 - **Report:** fetched at 06:31 UTC. Status `warn`, one issue:
   `h1.calibration_week` (warn) — H1 weekly Brier 0.286 over 96 calls
