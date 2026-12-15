@@ -11,6 +11,33 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-15 — `h1.calibration_week` easing (Brier 0.277); no code change
+- **Report:** fetched at 06:31 UTC. Status `warn`, one issue:
+  `h1.calibration_week` (warn) — H1 weekly Brier 0.277 over 119 calls
+  (0.289 yesterday; prev week 0.241), champion share 0%, so still the
+  baseline rule's own score. `failing_jobs` empty, `recurring` empty.
+  Live is `5a5fb6c`; `deploy.events[0]` is that log commit
+  `deployed_docs`; no refusals or rollbacks. Digest `ok`: newest bar 35
+  minutes old, 25 awaiting their horizon, none overdue, last retrain
+  3.7 days ago, alerting configured. H1 baseline rule, `floor_failures`
+  0, 107 windows at 53.3% vs 51.67% breakeven, CI [43.9%, 62.4%], not
+  significant; regularized+macro challenger Brier 0.2492 misses the
+  0.248 floor. D1 baseline rule, 19 windows at 57.9%, not significant,
+  weekly Brier 0.201 over 4 calls (below the 20-call minimum);
+  technical challenger 0.2613 misses the floor. Strategy lab: 74
+  trials, bar 4.38, 8 evaluated, none passed backtest, nothing waiting
+  or changed.
+- **Decision:** fix day (Tue). The only warn is the same baseline-rule
+  week analysed since 2026-12-11, and it is easing as the bad days roll
+  out of the 7-day window. Feed, resolutions and jobs are healthy. Not
+  a code fault; baseline weights stay untouched. No code change.
+- **Change:** none (log only).
+- **Watch next:** whether `h1.calibration_week` clears this week. If
+  the baseline's weekly Brier is still ≥ 0.25 on Saturday 2026-12-19,
+  revisit the shrinkage candidate from 2026-11-26 that day. The
+  `build_strategy` non-numeric-param question from 2026-12-12 is still
+  open for an improve day.
+
 ## 2026-12-14 — `h1.calibration_week` persists after Monday's open (Brier 0.289); no code change
 - **Report:** fetched at 06:31 UTC. Status `warn`, one issue:
   `h1.calibration_week` (warn) — H1 weekly Brier 0.289 over 120 calls
