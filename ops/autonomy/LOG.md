@@ -11,6 +11,35 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-16 — `h1.calibration_week` back up to 0.286; no code change
+- **Report:** fetched at 06:31 UTC. Status `warn`, one issue:
+  `h1.calibration_week` (warn) — H1 weekly Brier 0.286 over 119 calls
+  (0.277 yesterday; prev week 0.245), champion share 0%, so still the
+  baseline rule's own score. `failing_jobs` empty, `recurring` empty,
+  no notes. Live is `4408093`; `deploy.events[0]` is that log commit
+  `deployed_docs`; no refusals or rollbacks. Digest `ok`: newest bar 35
+  minutes old, 25 awaiting their horizon, none overdue, last retrain
+  4.7 days ago, alerting configured. H1 baseline rule, `floor_failures`
+  0, 108 windows at 51.9% vs 51.67% breakeven, CI [42.5%, 61.0%], not
+  significant; regularized+macro challenger Brier 0.2492 misses the
+  0.248 floor. D1 baseline rule, 19 windows at 52.6%, not significant,
+  weekly Brier 0.201 over 4 calls (below the 20-call minimum);
+  technical challenger 0.2613 misses the floor. Strategy lab: 74
+  trials, bar 4.38, 8 evaluated, none passed backtest, nothing waiting
+  or changed.
+- **Decision:** fix day (Wed). The only warn is the same baseline-rule
+  calibration week analysed since 2026-12-11; yesterday's easing did
+  not continue (new resolved calls scored poorly too). Feed,
+  resolutions and jobs are healthy and no code has deployed since the
+  test-only `7d99408`. Not a code fault; baseline weights stay
+  untouched. No code change.
+- **Change:** none (log only).
+- **Watch next:** whether `h1.calibration_week` clears by Saturday
+  2026-12-19. If the baseline's weekly Brier is still ≥ 0.25 then,
+  revisit the shrinkage candidate from 2026-11-26 on that improve day.
+  The `build_strategy` non-numeric-param question from 2026-12-12 is
+  still open for an improve day.
+
 ## 2026-12-15 — `h1.calibration_week` easing (Brier 0.277); no code change
 - **Report:** fetched at 06:31 UTC. Status `warn`, one issue:
   `h1.calibration_week` (warn) — H1 weekly Brier 0.277 over 119 calls
