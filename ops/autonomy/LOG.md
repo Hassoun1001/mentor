@@ -11,6 +11,29 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-18 — Report clean, `h1.calibration_week` stays clear (Brier 0.252); no code change
+- **Report:** fetched at 06:31 UTC. Status `ok`, headline "Everything
+  ran and nothing needs attention." No issues, `failing_jobs` empty,
+  `recurring` empty, no notes. Live is `2be929e`; `deploy.events[0]` is
+  that log commit `deployed_docs`; no refusals or rollbacks. Digest
+  `ok`: newest bar 35 minutes old, 26 awaiting their horizon, none
+  overdue, last retrain 6.7 days ago, alerting configured. H1 baseline
+  rule, `floor_failures` 0, 109 windows at 53.2% vs 51.67% breakeven,
+  CI [43.9%, 62.3%], not significant; weekly Brier 0.252 over 119
+  calls (prev week 0.299), not flagged. D1 baseline rule, 19 windows
+  at 57.9%, not significant, weekly Brier 0.193 over 5 calls. Strategy
+  lab: 74 trials, bar 4.38, 8 evaluated, none passed backtest, nothing
+  waiting or changed.
+- **Decision:** fix day (Fri) with nothing at fail or warn, so no code
+  change.
+- **Change:** none (log only).
+- **Watch next:** the weekly retrain should run before the next report
+  (last one 6.7 days ago); confirm the `retrain` check stays `ok`.
+  Saturday 2026-12-19 is the improve day: H1 weekly Brier is 0.252,
+  just above 0.25, so check it again before choosing between the
+  shrinkage candidate from 2026-11-26 and the `build_strategy`
+  non-numeric-param question from 2026-12-12.
+
 ## 2026-12-17 — Report clean, `h1.calibration_week` cleared (Brier 0.264); no code change
 - **Report:** fetched at 06:31 UTC. Status `ok`, headline "Everything
   ran and nothing needs attention." No issues, `failing_jobs` empty,
