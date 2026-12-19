@@ -8,7 +8,7 @@ frontend can drive them without writing Python.
 from __future__ import annotations
 
 from collections.abc import Callable
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Any, Final
 
 from mentor.domain.backtest.strategies.buy_and_hold import BuyAndHold
@@ -63,4 +63,13 @@ def build_strategy(name: str, instrument: Instrument, params: dict[str, Any]) ->
         factory = STRATEGY_REGISTRY[name]
     except KeyError as exc:
         raise ValidationError(f"unknown strategy: {name!r}", field="strategy") from exc
-    return factory(instrument, params)
+    # Params arrive as raw JSON, so a value such as "abc" or null fails the
+    # int()/Decimal() coercion. That is bad input, not a server fault: report
+    # it as a 422 on ``strategy_params`` instead of an unhandled 500.
+    try:
+        return factory(instrument, params)
+    except (ValueError, TypeError, InvalidOperation) as exc:
+        raise ValidationError(
+            f"invalid params for {name!r}: every value must be a number",
+            field="strategy_params",
+        ) from exc

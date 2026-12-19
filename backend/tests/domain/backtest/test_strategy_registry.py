@@ -8,11 +8,14 @@ defaults (so the registry and the dataclasses cannot drift apart), that
 every documented parameter is forwarded, that JSON numbers become exact
 Decimals rather than binary floats, and that an unknown name is a
 ``ValidationError`` on the ``strategy`` field rather than a ``KeyError``.
+A value that cannot be coerced to a number is likewise a
+``ValidationError`` on ``strategy_params``, never a bare ``ValueError``
+that the API would surface as a 500.
 """
 
 from __future__ import annotations
 
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 import pytest
 
@@ -127,3 +130,25 @@ def test_unknown_strategy_is_a_validation_error_on_the_strategy_field() -> None:
 
     assert excinfo.value.field == "strategy"
     assert isinstance(excinfo.value.__cause__, KeyError)
+
+
+@pytest.mark.parametrize(
+    ("name", "params", "cause"),
+    [
+        ("ma_crossover", {"fast_period": "abc"}, ValueError),
+        ("ma_crossover", {"slow_period": None}, TypeError),
+        ("ma_crossover", {"atr_stop_multiple": "two"}, InvalidOperation),
+        ("rsi_reversion", {"oversold": "low"}, InvalidOperation),
+        ("buy_and_hold", {"quote_to_account_rate": ""}, InvalidOperation),
+    ],
+)
+def test_non_numeric_param_is_a_validation_error_on_the_params_field(
+    name: str, params: dict[str, object], cause: type[Exception]
+) -> None:
+    # Regression: these escaped as bare ValueError / TypeError /
+    # InvalidOperation, which the API turns into a 500 and a Traceback.
+    with pytest.raises(ValidationError, match=f"invalid params for '{name}'") as excinfo:
+        build_strategy(name, EURUSD, params)
+
+    assert excinfo.value.field == "strategy_params"
+    assert isinstance(excinfo.value.__cause__, cause)
