@@ -11,6 +11,42 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-19 — Improve day: non-numeric backtest params return 422, not 500
+- **Report:** fetched at 06:31 UTC. Status `ok`, headline "Everything
+  ran and nothing needs attention." No issues, `failing_jobs` empty,
+  `recurring` empty, no notes. Live is `cde06ba`; `deploy.events[0]` is
+  that log commit `deployed_docs`; no refusals or rollbacks. Digest
+  `ok`: market closed, 27 awaiting their horizon, none overdue, last
+  retrain 0.7 days ago (weekly retrain ran), alerting configured. H1
+  baseline rule, `floor_failures` 0, 109 windows at 53.2% vs 51.67%
+  breakeven, CI [43.9%, 62.3%], not significant; weekly Brier 0.2505
+  over 111 calls (prev week 0.289), not flagged; regularized+macro
+  challenger Brier 0.2537 misses the 0.248 floor. D1 baseline rule, 19
+  windows at 57.9%, not significant, weekly Brier 0.201 over 4 calls;
+  technical challenger 0.2613 misses the floor. Strategy lab: 74
+  trials, bar 4.38, 8 evaluated, none passed backtest, nothing waiting
+  or changed.
+- **Decision:** improve day (Sat) with nothing at fail or warn. Looked
+  into the `build_strategy` question from 2026-12-12 and confirmed it is
+  a bug: params are coerced with `int()`/`Decimal()`, so `"abc"`, `null`
+  or `""` raised a bare `ValueError`/`TypeError`/`InvalidOperation`.
+  Neither `POST /backtest` nor `/backtest/compare` catches those, so bad
+  user input gave an unhandled 500 and a Traceback in the logs. Turned
+  down shrinkage again: the H1 week is 0.2505 and falling, and it is
+  still the baseline rule's own noisy score. No strategy-lab candidate
+  this week.
+- **Change:** `035ec64`. `domain/backtest/strategies/registry.py`:
+  `build_strategy` re-raises coercion failures as
+  `ValidationError(field="strategy_params")`, chained from the
+  original. The existing handler turns that into a 422, and `/compare`
+  turns it into a 400 as it does for other bad input. 5 parametrised
+  regression tests in `tests/domain/backtest/test_strategy_registry.py`
+  cover all three exception types across all three strategies. ruff,
+  mypy, full pytest (1579 passed) green. Frontend untouched: no
+  response shape changed.
+- **Watch next:** confirm `035ec64` shows `deployed` (not rolled back)
+  and that no Traceback or recurring warning appears.
+
 ## 2026-12-18 — Report clean, `h1.calibration_week` stays clear (Brier 0.252); no code change
 - **Report:** fetched at 06:31 UTC. Status `ok`, headline "Everything
   ran and nothing needs attention." No issues, `failing_jobs` empty,
