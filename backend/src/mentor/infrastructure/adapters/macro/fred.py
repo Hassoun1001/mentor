@@ -137,18 +137,30 @@ class FredAdapter:
         # and try again rather than giving up on the first reset.
         last_err = "unknown"
         for attempt in range(max_retries):
+            blocked = False
             try:
                 resp = await self._client.get(_BASE, params=params)
                 if resp.status_code == 200:
                     return _parse_csv(series_id, resp.text)
                 if resp.status_code == 429:
                     last_err = "rate limited"
+                elif resp.status_code == 403:
+                    # 403 is the WAF refusing this client, not FRED refusing
+                    # the series: DGS2 is public and served daily before
+                    # 2026-12-19, when one 403 failed the whole refresh.
+                    # Same remedy as a stream reset: try curl, then back off
+                    # and retry.
+                    last_err = f"httpx: FRED returned 403 for {series_id}"
+                    log.warning("fred.httpx_blocked", series=series_id, error="HTTP 403")
+                    blocked = True
                 else:
                     # A definitive non-200 (404 etc.) won't heal with retries.
                     raise FredError(f"FRED returned {resp.status_code} for {series_id}")
             except httpx.HTTPError as exc:
                 last_err = f"httpx: {exc}"
                 log.warning("fred.httpx_blocked", series=series_id, error=str(exc))
+                blocked = True
+            if blocked:
                 try:
                     return await self._fetch_via_curl(series_id, params)
                 except FredError as curl_exc:
