@@ -11,6 +11,39 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-20 — `job.fred` warn: FRED 403 now retried through the curl fallback
+- **Report:** fetched at 06:31 UTC. Status `warn`, headline "1 issue(s)
+  need attention." One issue: `job.fred` (warn), "FRED returned 403 for
+  DGS2"; `failing_jobs` has `fred` at 2026-12-19T06:42Z, right after
+  the restart for `bdb3dc3`. `recurring` empty, no notes. Live is
+  `bdb3dc3`; `deploy.events[0]` is `deployed` (yesterday's 422 fix
+  `035ec64` plus its log), no refusals or rollbacks. Digest `ok`:
+  market closed, 27 awaiting their horizon, none overdue, last retrain
+  1.7 days ago, alerting configured. H1 baseline rule, `floor_failures`
+  0, 109 windows at 53.2% vs 51.67% breakeven, CI [43.9%, 62.3%], not
+  significant; weekly Brier 0.2457 over 96 calls, not flagged. D1
+  baseline rule, 19 windows at 57.9%, not significant. Strategy lab:
+  74 trials, bar 4.38, 8 evaluated, none passed backtest, nothing
+  waiting or changed.
+- **Decision:** fix day (Sun) with one warn. The cause is in the
+  adapter: `_fetch_one` treated every non-200 except 429 as definitive,
+  so a 403 (the WAF refusing the client, the same episodic block the
+  adapter already handles for stream resets) raised at once, skipping
+  both the curl fallback and the backoff retries. Because DGS2 is the
+  first series, one 403 failed the whole refresh. 404 and other
+  statuses stay definitive.
+- **Change:** `d96b6ec`. `infrastructure/adapters/macro/fred.py`: a 403
+  now takes the same path as an `httpx.HTTPError` (try curl, then back
+  off and retry). 3 tests in `tests/infrastructure/test_fred_fallback.py`:
+  a 403 falls back to curl; a 403 that never clears runs out of retries
+  with `FredError`; a 404 never reaches curl. Both 403 tests fail
+  without the fix. ruff, mypy, full pytest (1582 passed) green.
+  Frontend untouched.
+- **Watch next:** confirm `d96b6ec` shows `deployed`. The next daily
+  `fred` run should clear `job.fred`. If it still fails, the note will
+  read "curl fallback failed … after 5 attempts", which would mean the
+  VPS IP is blocked for longer than one episode, not a code bug.
+
 ## 2026-12-19 — Improve day: non-numeric backtest params return 422, not 500
 - **Report:** fetched at 06:31 UTC. Status `ok`, headline "Everything
   ran and nothing needs attention." No issues, `failing_jobs` empty,
