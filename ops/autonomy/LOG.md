@@ -11,6 +11,44 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-21 — `job.fred` persists: VPS blocked by FRED (403 on both transports); no code change
+- **Report:** fetched at 06:31 UTC and again at 06:45 UTC, after the
+  daily `fred` run. Status `warn`. `job.fred` (warn): "FRED failed for
+  DGS2 after 5 attempts: FRED curl fallback failed for DGS2: curl: (22)
+  … 403"; `failing_jobs` has `fred` at 2026-12-20T06:42Z and again at
+  2026-12-21T06:42Z. After today's run, `recurring` raised
+  `log.warning.fred.httpx_blocked` and `log.warning.fred.curl_blocked`
+  (10× each, i.e. the 5 retry attempts per run). Live is `7b1ca5d`;
+  `deploy.events[0]` is `deployed` (`d96b6ec` + log), no refusals or
+  rollbacks. Digest `ok`: feed 35 min old, 11 awaiting their horizon,
+  none overdue, last retrain 0.3 days ago, alerting configured. H1
+  baseline rule, 110 windows at 52.7% vs 51.67% breakeven, CI [43.5%,
+  61.8%], not significant; weekly Brier 0.2374 over 120 calls (prev
+  0.2890), not flagged. D1 baseline rule, 19 windows at 57.9%, not
+  significant. Strategy lab unchanged: 74 trials, bar 4.38, 8
+  evaluated, none passed, nothing waiting or changed.
+- **Decision:** fix day (Mon), but no code change. Yesterday's fix works
+  as designed: every attempt now tries httpx and then curl and backs off
+  (the warnings show it). But both transports get a hard 403 on all 5
+  attempts, three days running (12-19, 12-20, 12-21). This is the case
+  yesterday's entry flagged: FRED is blocking the VPS IP for longer than
+  one episode. It is not an adapter bug, and no code-only change can fix
+  it without evidence. Spoofing a browser fingerprint would mean evading
+  the site's access control, so I won't do that. Using the keyed
+  `api.stlouisfed.org` endpoint needs a secret, which only the owner can
+  provision. Impact is limited: the cached `macro_series` simply stop
+  advancing, so only the `+macro` challengers see stale macro inputs
+  (neither lane has a champion; both run the baseline rule).
+- **Change:** none (log only).
+- **Watch next:** owner action likely needed: check whether the VPS IP
+  can reach `fred.stlouisfed.org` at all (`curl -sI
+  "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2"`). If it
+  can't, options are a FRED API key (keyed endpoint, adapter change
+  after the key exists as an env var) or another egress. Do not keep
+  changing the retry logic. If `job.fred` clears on its own, note the
+  date. If macro staleness starts showing up as a feature/data-age
+  issue, treat that as a separate issue.
+
 ## 2026-12-20 — `job.fred` warn: FRED 403 now retried through the curl fallback
 - **Report:** fetched at 06:31 UTC. Status `warn`, headline "1 issue(s)
   need attention." One issue: `job.fred` (warn), "FRED returned 403 for
