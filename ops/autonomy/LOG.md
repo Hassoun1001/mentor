@@ -11,6 +11,34 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-22 — `job.fred` still blocked (4th day, owner action needed); no code change
+- **Report:** fetched at 06:31 UTC (before today's 06:42 `fred` run).
+  Status `warn`, "3 issue(s) need attention": `job.fred` (warn, "FRED
+  failed for DGS2 after 5 attempts: FRED curl fallback failed … 403"),
+  plus `log.warning.fred.curl_blocked` and
+  `log.warning.fred.httpx_blocked` (10× each), which are the same root
+  cause surfaced from `recurring`. `failing_jobs`: `fred` at
+  2026-12-21T06:42Z. Live is `2e6b787`; `deploy.events[0]` is
+  `deployed_docs` (yesterday's log), no refusals or rollbacks. Digest
+  `ok`: feed 35 min old, 25 awaiting their horizon, none overdue, last
+  retrain 0.3 days ago, alerting configured; 111 windows at 51.4% vs
+  51.67% breakeven, CI [42.2%, 60.4%], not significant. Strategy lab
+  unchanged: 74 trials, bar 4.38, all 8 candidates rejected, nothing
+  waiting or changed.
+- **Decision:** fix day (Tue). All three issues are the FRED block of
+  the VPS IP diagnosed on 12-21: both transports get a hard 403 on every
+  attempt, now four days running. The adapter behaves as designed (it
+  retries, falls back, backs off, logs). Nothing in code can fix an
+  upstream access block without evading it (not acceptable) or a FRED
+  API key (a secret only the owner can provision). Silencing or
+  downgrading the warnings would hide a real outage, so I left them.
+- **Change:** none (log only).
+- **Watch next:** owner: confirm from the VPS whether
+  `fred.stlouisfed.org` answers at all; if not, provision a FRED API key
+  as an env var (then the adapter can move to the keyed endpoint) or
+  change egress. Agent: do not touch the retry logic again; note the
+  date if `job.fred` clears on its own.
+
 ## 2026-12-21 — `job.fred` persists: VPS blocked by FRED (403 on both transports); no code change
 - **Report:** fetched at 06:31 UTC and again at 06:45 UTC, after the
   daily `fred` run. Status `warn`. `job.fred` (warn): "FRED failed for
