@@ -11,6 +11,34 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-23 — `job.fred` cleared on its own; residual FRED warnings are stale tallies; no code change
+- **Report:** fetched at 06:31 UTC (before today's 06:42 `fred` run).
+  Status `warn`, 2 issues: `log.warning.fred.curl_blocked` and
+  `log.warning.fred.httpx_blocked` (10× each, unchanged from yesterday).
+  `job.fred` is gone and `failing_jobs` is empty, so the 2026-12-22
+  06:42 `fred` run succeeded: the FRED block cleared on its own on
+  2026-12-22 (first success after failures on 12-19, 12-20, 12-21). The
+  recurring counts did not grow (still 10, `tally_since`
+  2026-12-20T06:40Z = last rebuild), so they are left over from the 12-20
+  and 12-21 runs, not new blocks. Live is `0c65fb6`; `deploy.events[0]`
+  is `deployed_docs` (yesterday's log), no refusals or rollbacks. Digest
+  `ok`: feed 35 min old, 25 awaiting their horizon, none overdue, last
+  retrain 0.2 days ago, alerting configured. 24-hour lane now has a
+  champion, `auto_eurusd_1h_20261221_233839` (live since 12-21 23:38Z):
+  112 windows at 52.7% vs 51.67% breakeven, CI [43.5%, 61.7%], not
+  significant; weekly Brier 0.2386 (prev 0.2860). 5-day lane baseline
+  rule, 20 windows at 60.0%, not significant. Strategy lab unchanged: 74
+  trials, bar 4.38, 8 candidates, nothing waiting or changed.
+- **Decision:** fix day (Wed). No failing job, no regression. The two
+  warnings describe a real past outage and will age out of the tally on
+  the next restart; suppressing or resetting them in code would hide
+  history, so I left them.
+- **Change:** none (log only).
+- **Watch next:** confirm today's 06:42 `fred` run also succeeded (no
+  `job.fred`, FRED warning counts still 10). If the counts rise, the block
+  is back: owner action (FRED API key or other egress) as noted on 12-21.
+  Watch the new 24-hour champion's floor re-checks.
+
 ## 2026-12-22 — `job.fred` still blocked (4th day, owner action needed); no code change
 - **Report:** fetched at 06:31 UTC (before today's 06:42 `fred` run).
   Status `warn`, "3 issue(s) need attention": `job.fred` (warn, "FRED
