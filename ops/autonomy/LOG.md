@@ -11,6 +11,30 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-24 — FRED stays healthy (2nd clean day); stale FRED warnings unchanged; no code change
+- **Report:** fetched at 06:31 UTC. Status `warn`, same 2 issues as
+  yesterday: `log.warning.fred.curl_blocked` and
+  `log.warning.fred.httpx_blocked` (10× each, `tally_since`
+  2026-12-20T06:40Z). Counts did not grow and `failing_jobs` is empty, so
+  the 2026-12-23 06:42 `fred` run also succeeded; the warnings are the
+  leftover tally from the 12-20/12-21 outage. Live is `d0bfc6c`;
+  `deploy.events[0]` is `deployed_docs` (yesterday's log), no refusals or
+  rollbacks. Digest `ok`: feed 35 min old, 25 awaiting their horizon, none
+  overdue, last retrain 0.2 days ago, alerting configured. 24-hour lane
+  champion `auto_eurusd_1h_20261221_233839`, 0 floor failures: 113
+  windows at 51.3% vs 51.67% breakeven, CI [42.2%, 60.3%], not
+  significant; weekly Brier 0.2291 (prev 0.2628); last challenger
+  rejected on the 0.002 margin. 5-day lane baseline rule, 20 windows at
+  60.0%, not significant. Strategy lab unchanged: 74 trials, bar 4.38,
+  8 candidates.
+- **Decision:** fix day (Thu). No failing job, no new or growing
+  warning, no regression. Resetting or suppressing the stale tally in
+  code would hide a real past outage, so nothing to do.
+- **Change:** none (log only).
+- **Watch next:** FRED counts should stay at 10 (a rise means the block
+  is back: owner action, as noted 12-21) and should clear at the next
+  rebuild. Saturday 12-26 is the improve day.
+
 ## 2026-12-23 — `job.fred` cleared on its own; residual FRED warnings are stale tallies; no code change
 - **Report:** fetched at 06:31 UTC (before today's 06:42 `fred` run).
   Status `warn`, 2 issues: `log.warning.fred.curl_blocked` and
