@@ -11,6 +11,44 @@ including runs that change nothing. Format:
 - **Watch next:** what the next run should check
 ```
 
+## 2026-12-26 — Improve day: FRED adapter transport paths covered by tests (76% → 92%)
+- **Report:** fetched at 06:31 UTC. Status `warn`, same 2 issues:
+  `log.warning.fred.curl_blocked` and `log.warning.fred.httpx_blocked`
+  (10× each, unchanged, the stale tally from the 12-19..21 outage).
+  `failing_jobs` empty, so the 12-25 `fred` run succeeded (4th clean
+  day). Live is `fe0cf43`; `deploy.events[0]` is `deployed_docs`
+  (yesterday's log), no refusals or rollbacks. Strategy lab unchanged:
+  74 trials, bar 4.38, all 8 candidates rejected, nothing waiting or
+  changed.
+- **Decision:** improve day (Sat). No fail or warn needs a fix: the two
+  warnings are history, not new blocks. Picked one improvement tied to
+  the recurring FRED warnings: adapter robustness via test coverage.
+  `adapters/macro/fred.py` was at 76%. No test covered the plain HTTP
+  200 path, the 429 backoff (it must not switch to curl), the real curl
+  subprocess handling (exit code, stderr cap), or `fetch_all`. No
+  strategy-lab candidate this week: every one added raises the bar for
+  all of them, and no idea that differs in kind from the 8 rejected ones
+  has evidence behind it yet.
+- **Change:** `122fb66`, tests only, in
+  `tests/infrastructure/test_fred_fallback.py` (8 new, hermetic, no
+  network): 200 parses without curl and sends the right query; 429 backs
+  off over httpx; an exhausted 429 reports "rate limited"; a 403 episode
+  that clears on the next try returns the data; curl success parses
+  stdout with a fixed argv and URL; curl failure raises `FredError` with
+  stderr capped at 200 chars; `fetch_all` spaces requests (none before
+  the first), concatenates, and stops at the first definitive failure.
+  Mutation-checked: removing the 429/curl distinction, the stderr cap or
+  the first-request spacing each fails a new test. ruff, mypy, full
+  pytest (1590 passed) green. No source change, frontend untouched.
+- **Noticed, not acted on:** the existing
+  `test_missing_curl_binary_raises_frederror` takes ~20 s because it
+  really sleeps through 5 backoffs (not patched). That is harmless, but
+  it would be a one-line speed-up on a later improve day.
+  `ruff format --check` reports 62 files unformatted from before this
+  change; that is not a gate.
+- **Watch next:** confirm `122fb66` shows `deployed` (test-only, so it
+  should be uneventful). FRED counts should stay at 10.
+
 ## 2026-12-25 — FRED healthy (3rd clean day); stale FRED warnings unchanged; no code change
 - **Report:** fetched at 06:31 UTC. Status `warn`, same 2 issues:
   `log.warning.fred.curl_blocked` and `log.warning.fred.httpx_blocked`
